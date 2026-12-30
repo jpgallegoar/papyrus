@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Papyrus polarity · Local CT inspection</title>
+<style>
+:root{color-scheme:dark;--base:#10161c;--ink:#f4f1e8;--muted:#aab8c1;--line:#32404a;--a:#57e4cd;--b:#ffb766;--focus:#ffe5a1}
+*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+main{width:min(95%,1550px);margin:auto;padding:24px 0 36px}h1{font-size:clamp(25px,3.3vw,42px);line-height:1.18;letter-spacing:-.04em;margin:0 0 7px;font-weight:580}
+p{margin:0}header,.row,nav,.data,footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+header{padding-bottom:17px;border-bottom:1px solid var(--line)}.sub,small,footer{color:var(--muted);font-size:13px}small{display:block;margin-bottom:2px}
+code,.values,output,.number{font:500 14px/1.45 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+#axis{white-space:nowrap;font-size:16px}.data{margin:15px 0 18px;gap:13px 26px;justify-content:flex-start}.data>div{min-width:118px}.values{color:var(--ink)}
+button{appearance:none;border:1px solid var(--line);border-radius:6px;font:500 14px/1.2 system-ui;background:#18232d;color:var(--ink);padding:9px 12px;cursor:pointer}
+button:hover{border-color:var(--muted)}button[aria-pressed=true]{background:#e7ece6;color:#142720;border-color:transparent}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--focus);outline-offset:3px}.group{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.label{display:flex;gap:8px;align-items:center;font-size:14px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--a)}.alternate{background:var(--b)}
+input{max-width:100%;margin:0;accent-color:var(--a)}nav{margin:15px 0 12px}.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(9px,1.6vw,24px)}
+article{padding-top:10px;border-top:1px solid var(--line);min-width:0}.plane{font-size:15px;letter-spacing:.01em;font-weight:580}.plane span{color:var(--muted);font-size:13px;margin-left:5px;font-weight:400}
+canvas{display:block;aspect-ratio:1;width:100%;cursor:crosshair;touch-action:none;background:#05090e;image-rendering:pixelated}
+.frame{position:relative;margin:11px 0 12px}.marker{pointer-events:none;position:absolute;width:17px;height:17px;transform:translate(-50%,-50%);border:1px solid white;border-radius:50%;box-shadow:0 0 0 1px #0009,inset 0 0 0 1px #0008}
+.frame::before,.frame::after{content:"";display:block;position:absolute;pointer-events:none;opacity:.43;background:white}
+.frame::before{top:0;bottom:0;left:var(--u);width:1px}.frame::after{top:var(--v);left:0;right:0;height:1px}
+article input{flex:1;min-width:60px;cursor:pointer}article button{padding:4px 9px;font-size:16px}.row.controls{gap:8px}
+.hint{color:var(--muted);font-size:14px;margin:16px 0 12px}footer{align-items:flex-start;border-top:1px solid var(--line);padding-top:13px;gap:9px}
+footer p{max-width:82ch}#digest{overflow-wrap:anywhere;font-size:12px;letter-spacing:0}#tint{width:110px}.dim{color:var(--muted)}#where{white-space:nowrap}
+@media(max-width:800px){main{padding:17px 0 22px;width:92%}.panels{grid-template-columns:1fr;gap:20px}.data{gap:10px 16px}.label{font-size:13px}nav{gap:12px}.group button{padding:8px 10px}footer p{max-width:100%}.data>div{min-width:108px}.hint{font-size:13px}}
+</style>
+<main>
+<header>
+<div><h1>Papyrus polarity</h1><p id="description" class="sub">Loading native CT…</p></div>
+<div><small>Signed reference in Z, Y, X</small><code id="axis"></code></div>
+</header>
+<section class="data" aria-label="Current voxel and orientation">
+<div><small>Voxel Z, Y, X</small><output id="where"></output></div>
+<div><small>Raw CT</small><output id="ct"></output></div>
+<div><small>Opposite weight</small><output id="weight"></output></div>
+<div><small>Local direction</small><output id="local"></output></div>
+<div><small>Switched sites</small><span id="count" class="values"></span></div>
+<div><small>Graph cost / uniform</small><span id="cost" class="values"></span></div>
+</section>
+<nav aria-label="Display controls">
+<div class="group"><button type="button" id="raw" aria-pressed="false">Raw CT</button>
+<button type="button" id="overlay" aria-pressed="true">Direction</button>
+<button type="button" id="reset">Center</button></div>
+<div class="group"><label class="label" for="tint">Tint<input id="tint" type="range" min="0" max="100" value="43"></label></div>
+<div class="group" style="gap:16px"><span class="label"><i class="dot"></i>Same direction</span><span class="label"><i class="dot alternate"></i>Opposite direction</span></div>
+</nav>
+<section class="panels" aria-label="Linked orthogonal slices"></section>
+<p class="hint">Click or drag to move through the same point in all three views. Use the sliders or focus a slice and use the arrow keys. Hold Shift for eight voxels.</p>
+<footer>
+<p id="note">Color shows agreement with the signed reference across the entire cube, including voids. The weight interpolates the local binary map. It measures neither ink nor confidence. A change of direction may cut across a sheet.</p>
+<div><small>Local file contains the scan · Input SHA-256</small><code id="digest"></code></div>
+</footer>
+</main>
+<script>
+'use strict';
+const meta=__META__;
+const bytes=s=>{const t=atob(s),v=new Uint8Array(t.length);for(let i=0;i<t.length;i++)v[i]=t.charCodeAt(i);return v;};
+const ct=bytes('__RAW__'),map=new Int8Array(bytes('__MAP__').buffer),n=meta.edge_voxels;
+const find=id=>document.getElementById(id),axes='ZYX',center=Math.floor(n/2);
+const p=[center,center,center],rows=[],axesInPlane=[[1,2],[0,2],[0,1]];
+const fmt=k=>k.toLocaleString('en-US'),cap=x=>Math.max(0,Math.min(n-1,x));
+if(ct.length!==n*n*n||map.length!==28**3)throw Error('Incomplete input');
+find('axis').textContent=meta.has_vote?meta.axis_zyx.map(x=>(x>=0?'+':'')+x.toFixed(4)).join('  '):'No measured vote';
+find('description').textContent=n+'³ voxels   ·   '+meta.microns+' µm pitch   ·   '+(n*meta.microns/1000).toFixed(3)+' mm per side';
+find('count').textContent=fmt(meta.certificate.switched)+' / '+fmt(28**3);
+find('cost').textContent=n===256?fmt(meta.certificate.flow)+' / '+fmt(meta.certificate.flat):'Single direction';
+find('digest').textContent=meta.sha;
+if(!meta.has_vote)find('note').textContent='This crop has no usable orientation vote. The fallback sign has no physical interpretation.';
+else if(n<256)find('note').textContent='This crop uses the same direction throughout. Local changes are only computed on 256³ crops. Color does not mark papyrus, ink or confidence.';
+let paint=true;
+const address=(a)=>a[0]*n*n+a[1]*n+a[2];
+const offsets=Array.from({length:n},(_,i)=>{
+ const a=Math.min(27,Math.max(0,(i-19.5)/8)),lo=Math.floor(a);
+ return [lo,Math.min(27,lo+1),a-lo];
+});
+function weight(point){
+ if(meta.certificate.switched===0)return 0;
+ const a=offsets[point[0]],b=offsets[point[1]],c=offsets[point[2]];
+ let w=0;
+ for(let k=0;k<2;k++)for(let j=0;j<2;j++)for(let i=0;i<2;i++){
+   if(map[(a[k]*28+b[j])*28+c[i]]!==meta.sign)w+=(k?a[2]:1-a[2])*(j?b[2]:1-b[2])*(i?c[2]:1-c[2]);
+ }
+ return w;
+}
+function update(force=false){
+ const ratio=paint&&meta.has_vote?Number(find('tint').value)/100:0;
+ const opposite=weight(p);
+ find('where').textContent=p.join(',  ');
+ find('ct').textContent=ct[address(p)];
+ find('weight').textContent=meta.has_vote?opposite.toFixed(4):'—';
+ find('local').textContent=!meta.has_vote?'No vote':opposite===.5?'Tie':opposite<.5?'Same':'Opposite';
+ find('local').style.color=!meta.has_vote||opposite===.5?'var(--ink)':opposite<.5?'var(--a)':'var(--b)';
+ for(const [k,r] of rows.entries()){
+   const [v,u]=axesInPlane[k];
+   r.slice.value=p[k];r.number.textContent=axes[k]+' = '+p[k];
+   const x=100*(p[u]+.5)/n+'%',y=100*(p[v]+.5)/n+'%';
+   r.frame.style.setProperty('--u',x);r.frame.style.setProperty('--v',y);
+   r.ring.style.left=x;r.ring.style.top=y;
+   if(!force&&r.last===p[k])continue;
+   r.last=p[k];
+   const pixel=r.buf.data,q=p.slice();
+   for(let i=0,l=0;i<n;i++){
+    q[v]=i;
+    for(let j=0;j<n;j++,l+=4){
+      q[u]=j;
+      const raw=ct[address(q)],s=ratio?weight(q):0;
+      const mix=ratio*Math.min(1,raw/130);
+      pixel[l]=raw*(1-mix)+mix*(60+195*s);
+      pixel[l+1]=raw*(1-mix)+mix*(224-48*s);
+      pixel[l+2]=raw*(1-mix)+mix*(201-117*s);
+      pixel[l+3]=255;
+    }
+   }
+   r.ctx.putImageData(r.buf,0,0);
+ }
+}
+function move(k,q){p[k]=cap(q);update();}
+for(let k=0;k<3;k++){
+ const [v,u]=axesInPlane[k],name=axes[k],tile=document.createElement('article');
+ tile.innerHTML='<div class="row"><div class="plane">Through '+name+' <span>'+axes[u]+' →  '+axes[v]+' ↓</span></div><output id="num'+name+'"></output></div><div class="frame"><canvas id="plane'+name+'" tabindex="0" aria-label="Slice through '+name+'"></canvas><div class="marker"></div></div><div class="row controls"><button aria-label="Previous '+name+' plane">−</button><input id="slice'+name+'" type="range" min="0" max="'+(n-1)+'" aria-label="'+name+' plane"><button aria-label="Next '+name+' plane">+</button></div>';
+ document.querySelector('.panels').appendChild(tile);
+ const cn=find('plane'+name),slider=find('slice'+name);
+ cn.width=cn.height=n;
+ const ctx=cn.getContext('2d',{alpha:false});
+ rows.push({ctx,buf:ctx.createImageData(n,n),slice:slider,number:find('num'+name),ring:tile.querySelector('.marker'),frame:cn.parentNode,last:null});
+ slider.addEventListener('input',()=>move(k,Number(slider.value)));
+ tile.querySelectorAll('button').forEach((b,i)=>b.onclick=(e)=>move(k,p[k]+(i?1:-1)*(e.shiftKey?8:1)));
+ cn.onkeydown=e=>{
+  if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();move(k,p[k]+(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)*(e.shiftKey?8:1));}
+ };
+ function cross(e){
+  const a=cn.getBoundingClientRect();
+  p[u]=cap(Math.floor((e.clientX-a.left)/a.width*n));
+  p[v]=cap(Math.floor((e.clientY-a.top)/a.height*n));
+  update();
+ }
+ cn.onpointerdown=e=>{cn.setPointerCapture(e.pointerId);cross(e);};
+ cn.onpointermove=e=>{if(cn.hasPointerCapture(e.pointerId))cross(e);};
+}
+for(const key of ['raw','overlay'])find(key).onclick=()=>{
+ paint=key==='overlay';
+ find('overlay').setAttribute('aria-pressed',String(paint));
+ find('raw').setAttribute('aria-pressed',String(!paint));
+ find('tint').disabled=!paint;
+ update(true);
+};
+find('reset').onclick=()=>{p.fill(center);update(true);};
+find('tint').oninput=()=>update(true);
+update(true);
+</script>
+</html>

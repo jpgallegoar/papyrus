@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "papyrus-polarity"
+version = "0.1.0"
+description = "Choose a through-sheet orientation from one raw CT crop"
+authors = [{name = "Juan Pablo Gallego"}]
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.25", "scipy>=1.9.3"]
+readme = "README.md"
+
+[project.scripts]
+papyrus-polarity = "papyrus_polarity.__main__:main"
+
+[tool.setuptools]
+packages = ["papyrus_polarity"]
+
+[tool.setuptools.package-data]
+papyrus_polarity = ["face-table.json", "sign-fit.npy", "examples.json", "viewer.html"]

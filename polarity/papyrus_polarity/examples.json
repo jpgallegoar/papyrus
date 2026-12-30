@@ -1,0 +1,94 @@
+{
+  "PHerc0211": {
+    "certificate": {
+      "crossings": 1018,
+      "flat": 17595553,
+      "flow": 8840782,
+      "sha": "930240ae88afc1096fbcf6614803363510b563d3b0a0f6534fc82d402242ca8e",
+      "switched": 12547
+    },
+    "chunks": {
+      "65/29/20": "afaa23272fe986c5c4902fe5414c0893f398fbb807ca71ec38cfa3e3561d91e3",
+      "65/29/21": "b6c40b6c6381f2116e38b93181fd9b1ab2ecc76eda59d0cd6a5c94c1a791ff06",
+      "65/29/22": "2f0197124e8270a2e69846ce7915703ec0ee39f3907cef885629fe29b5c3c08c",
+      "65/30/20": "3ec4d572a22d1a22c811193a85ce2f952fbc2e61d3b30d55c180e6251d8124f7",
+      "65/30/21": "afdef01fdafdf87df7934ca203259b835ce2969814d8e2dd2a552936677e042a",
+      "65/30/22": "2def4027e47ede63a3e3477734b7ab63e1cc841425c0c328314b4b63ccd89473",
+      "65/31/20": "11728ff524adcd17247a7e381319b300a57be7d1bfba8401db1c2b726cfc2fe5",
+      "65/31/21": "bc55da7ccf7d2adf06369ef165d01ac1fdea0124bfb59b985ce1ea2c19240da9",
+      "65/31/22": "718ce0786152f7830bfd930794e36bfaa4e7e961e4926527451f65e147ff0b1f",
+      "66/29/20": "64475b17f068c12c2331308130d7d8d5a86c45da14d1c54b4e547ec516b13408",
+      "66/29/21": "c89c2260d36f88e49b2ce02d53e07fe3ca194d97888bcda6d7657d301e0c66c0",
+      "66/29/22": "6b6ede170eec2b836dead18a6fa4150e15e93803bc27e4048910d625ba9adfcb",
+      "66/30/20": "64e7e8422cea00192c76474480190881a9ccc7d7cb0d95216ee752329826be1f",
+      "66/30/21": "2f4b5f3f253b5df29bcf260cbe7ed5d5583845b0b2d59435f1df46b1ca3bc353",
+      "66/30/22": "c146095da64c405c5eb823e18814b17541d134c74a1492dbeb858b401354e05e",
+      "66/31/20": "0e07e93ffc69a243622e5c6afa3877fcb2cc6cd8ae3b68ec451aa6b197893eaa",
+      "66/31/21": "6b19795dbcb069447647f03303a470a4775c6bda51a6cdb5b5b9542509ccf0fd",
+      "66/31/22": "63a101c476dcd43e8d54924f846efb2461f9c1bd5a109eca4e973ae4ec6bc197"
+    },
+    "cube": "f70c87dc5fe88871d3cbedcce3ef02a56584e169ecd15524d7c7e7bfab88cb92",
+    "microns": 9.362,
+    "reference": [
+      0.3149556669338412,
+      0.943816802622181,
+      0.10006383439736
+    ],
+    "scroll": "PHerc0211",
+    "shape": [
+      19416,
+      7948,
+      7948
+    ],
+    "sign": 1,
+    "start": [
+      8320,
+      3738,
+      2617
+    ],
+    "volume": "20250821151803-9.362um-1.2m-113keV-masked.zarr"
+  },
+  "PHerc0800": {
+    "certificate": {
+      "crossings": 0,
+      "flat": 250077,
+      "flow": 250077,
+      "sha": "8a93cf155df8ab36f2b0fb95b4ba154cf66aaf567fabce16365067735bbbef05",
+      "switched": 0
+    },
+    "chunks": {
+      "89/49/29": "0f9847d2cf8764523daaacc1579e949e81babdd2f216507a3307da6737daa364",
+      "89/49/30": "418b3e633aed852491221488d55e41e13217f70d7de43a26fcae31199f8e413e",
+      "89/50/29": "1a23a364b14eead46f13c74b5f9234d90869edc758db85f79369f38cf7485112",
+      "89/50/30": "3716343505924bc91e91d2ecc4cba5d0682ba798e01c29aaf5c9d468c3b37183",
+      "89/51/29": "4945eae1263bcf3e81de168e95db1b1b89ac277bed5a5a40de286584725669ea",
+      "89/51/30": "01a94bfe4941969abfe9d85a46f8b59b191a3769bf0152250c91a6e69113d647",
+      "90/49/29": "caf6af085002210dce88e272a6b2ec8918be69fcbaafef0a8a93f8bbd4ebd270",
+      "90/49/30": "4f3eb7d23441c5ad46c0c817e9e0dc13bd739c84557cb88b71369bbd4b1738a0",
+      "90/50/29": "bba2bb023d6c9c40dc9bb87a9ab4c4a65e24cb750e7ad8ac53e379f410170f73",
+      "90/50/30": "636f0a66215ca82e89e0c34d95bd3e97fff0e8840e4c8eff655904e6bd230026",
+      "90/51/29": "737e0290f1bc4772a0f9e192086bac5d48c6c16a88c6dab68132f930680a4d0c",
+      "90/51/30": "cb8656e82e674f136f51d353217c328f8411305a5743c21fab5dc57a1d8d3fc7"
+    },
+    "cube": "7b657eb242cdfd85f4ed1b48da59f7994dd43318afd801e7006f810ec7ccd5fc",
+    "microns": 8.64,
+    "reference": [
+      -0.25165800861857657,
+      0.8026421935860615,
+      -0.5407714450426243
+    ],
+    "scroll": "PHerc0800",
+    "shape": [
+      24298,
+      9867,
+      9867
+    ],
+    "sign": -1,
+    "start": [
+      11392,
+      6349,
+      3712
+    ],
+    "volume": "20250521135224-8.640um-1.2m-116keV-masked.zarr"
+  }
+}
