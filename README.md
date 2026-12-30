@@ -1,17 +1,16 @@
 # Papyrus
 
-Open-source tools, 3D surface meshes, and verified discoveries for reading carbonized Herculaneum scrolls in the [Vesuvius Challenge](https://scrollprize.org/).
+Open-source tools, 3D surface meshes, and multi-scan verification scripts for virtual unwrapping in the [Vesuvius Challenge](https://scrollprize.org/).
 
 ## Contents
 
-1. [**`discoveries/pherc0125/` — PHerc. 125: Two Physically Separate Sheets of Ancient Greek Text**](discoveries/pherc0125/)
-   - Two distinct sheets (`w083` and `w081`, `0.76 mm` apart in the lower two-thirds of **PHerc. 125**) showing stacked rows of Ancient Greek characters.
-   - Verified across four independent physical checks: multi-view Dec 23 phase-contrast renders, pixel-aligned reproduction in the independent 2025 absorption scan (`r = +0.93` on `w083`, `r = +0.84` on `w081`), dark blank back-side controls on the exact same 3D meshes, and 3D physical wrap separation.
-   - Refined VC3D `tifxyz` meshes (in both `pag1000` and `2025` scan frames) and lossless `4 cm²` renders are attached in [**Release `v0.1.0`**](https://github.com/jpgallegoar/papyrus/releases/tag/v0.1.0).
+1. [**`discoveries/pherc0125/` — PHerc. 125: Automated 3-Plane Wavefront Unrolling & Dual-Scan `tifxyz` Meshes (`w083` & `w081`)**](discoveries/pherc0125/)
+   - Lightweight 3-plane normal-grid wavefront unroller (`reproduce/wavefront_normalgrid_unroller.py`) plus two neighboring refined sheets (`w083` and `w081`, `~0.76 mm` apart in the allowed lower two-thirds of **PHerc. 125**) read with public `reader-v5` weights and cross-checked against the independent 2025 absorption scan (`r = +0.9268` on `w083`, `r = +0.8398` on `w081`).
+   - Lands independently inside the `w068–096` winding band where team **Urim and Thummim** just won the `PHerc. 125` First Letters Prize (announced Dec 28, 2026), and provides ready-to-load VC3D `tifxyz` meshes in **both** `pag1000` and `2025` coordinate frames in [**Release `v0.1.0`**](https://github.com/jpgallegoar/papyrus/releases/tag/v0.1.0).
 
-2. [**`polarity/` — `papyrus-polarity`: Front/Back Sheet Orientation & Offline CT Slice Viewer**](polarity/)
-   - Standalone Python package (`pip install ./polarity`) that uses local papyrus fiber texture inside an unmodified 3D CT crop (`<= 2.5 mm`) to pick a consistent front-vs-back normal sign across neighboring crops.
-   - Includes a zero-network local HTML CT slice viewer (`python -m papyrus_polarity.view`) and two reproducible scroll crop checks (`PHerc. 211` and `PHerc. 800`) with full hash verification.
+2. [**`polarity/` — `papyrus-polarity`: Local Fiber-Texture Normal Sign Selector & Offline CT Slice Viewer**](polarity/)
+   - Standalone Python package (`pip install ./polarity`) that uses local papyrus fiber texture and through-sheet contrast inside a single unmodified isotropic 3D CT cube (`64³–256³`, `<= 2.5 mm`, native `~8.6–9.6 µm` scale) to choose a normal sign and flag internal fold crossings (`opposite_weight`), plus an offline zero-network HTML CT slice viewer (`python -m papyrus_polarity.view`).
+   - *Scope:* Estimates an orientation convention per crop (reducing disagreement with a reference mesh convention on a 420-crop `PHerc0211` test region from `4.13%` to `0.94%` of supported views); it does not identify which face carries ink or guarantee seam-free cross-cube continuity on its own. See [`polarity/README.md`](polarity/README.md) for full details and limits.
 
 ---
 
